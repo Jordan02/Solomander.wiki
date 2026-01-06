@@ -13,6 +13,10 @@ This class contains all strategy execution logic and functions; market data and 
 * var_→ all unique strategy variables start with var_ → e.g. self.var_ema_fast = inputs.get("var_ema_fast",3)
 * self.data → is an exeception - all indicator data as a list of numpy vectors for faster operations → e.g. self.data[self.d_vwap]
 
+### TODO
+
+* Create simple buy, and sell order functions. orders should first check open orders list, and close any opposite positions first, before raising new position
+
 
 # Quick setup
 ## Instantiation
@@ -176,6 +180,22 @@ class OpeningRangeBreakout(Strategy):
         
         else:
             return 0
+
+```
+
+## Buy and sell action
+
+**buy_action()** and **sell_action()** are the functions called when a buy/sell condition is signalled. These are empty by default and must be overridden.
+
+Usually order sizing is handled here. Currently there is only 1 order function available self.buy_bracket() and self.sell_bracket(). These require you to define the stop loss price, and take profit price. 
+
+```
+class OpeningRangeBreakout(Strategy):
+   def buy_action(self, i):
+        self._last_trade_day = pd.Timestamp(self.data['datetime'][i]).date()
+        sl = float(self.data[self.d_atr][i]) * float(self.var_atr_mult)
+        tp = sl * float(self.var_rr)
+        return self.buy_bracket(i, self.var_size, sl_pips=sl, tp_pips=tp, comments="ORB_L")
 
 ```
 
